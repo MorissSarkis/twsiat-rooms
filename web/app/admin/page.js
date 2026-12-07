@@ -1,7 +1,7 @@
 import TopBar from '../TopBar';
 import { currentUser } from '@/lib/supabase-server';
 import { symName, fmt, STATE_AR, when, px, stateLabel } from '@/lib/format';
-import { updateSignal, setRoom, approveSuggestion, rejectSuggestion, verifyClient, promoteCommunity, approvePayment, rejectPayment, grantAlerts, rejectActivation } from './actions';
+import { updateSignal, setRoom, approveSuggestion, rejectSuggestion, verifyClient, promoteCommunity, approvePayment, rejectPayment, grantAlerts, rejectActivation, setAlerts } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +36,7 @@ export default async function Admin({ searchParams }) {
   const { data: payers } = payIds.length ? await sb.from('profiles').select('id,display_name,username,ib_verified').in('id', payIds) : { data: [] };
   const who = Object.fromEntries((payers || []).map((p) => [p.id, p]));
   const mailIds = [...new Set([...(queue || []).map((c) => c.id), ...payIds])];
+  const { data: alertReqs } = canDecide ? await sb.rpc('admin_alert_requests') : { data: [] };
   const { data: emails } = canDecide && mailIds.length ? await sb.rpc('admin_emails', { p_ids: mailIds }) : { data: {} };
   const explorer = (net, tx) => /TRC20|TRON/i.test(net) ? `https://tronscan.org/#/transaction/${tx}`
     : /BEP20|BSC/i.test(net) ? `https://bscscan.com/tx/${tx}`
@@ -89,6 +90,22 @@ export default async function Admin({ searchParams }) {
                 </div>
               ))}
             </>)}
+            <h2>طلبات الاشتراك بالتنبيهات {alertReqs?.length ? <span className="badge sell">{alertReqs.length}</span> : '(0)'}</h2>
+            {(!alertReqs || alertReqs.length === 0) && <div className="card muted">ما في طلبات.</div>}
+            {alertReqs?.map((r) => (
+              <div key={r.id} className="card hl row" style={{ justifyContent: 'space-between' }}>
+                <div>
+                  <b>{r.name}</b>
+                  <div className="ltr muted" style={{ textAlign: 'right' }}>{r.email}</div>
+                  <div className="muted">{r.ib_account ? <>حساب <span className="ltr">{r.ib_account}</span> · </> : ''}{when(r.requested_at)}</div>
+                </div>
+                <div className="row">
+                  {r.phone && <a className="btn ghost" href={`https://wa.me/${r.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener"><span className="ltr">{r.phone}</span> · واتساب</a>}
+                  <form action={setAlerts}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="on" value="1" /><button className="btn green">وافق</button></form>
+                  <form action={setAlerts}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="on" value="0" /><button className="btn red">رفض</button></form>
+                </div>
+              </div>
+            ))}
             <h2>طلبات تفعيل العملاء {queue?.length ? <span className="badge sell">{queue.length}</span> : '(0)'}</h2>
             {(!queue || queue.length === 0) && <div className="card muted">ما في طلبات.</div>}
             {queue?.map((c) => (

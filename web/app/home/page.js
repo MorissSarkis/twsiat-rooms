@@ -39,15 +39,16 @@ export default async function Home({ searchParams }) {
   const verified = profile.ib_verified;
   const err = ACT_ERRORS[searchParams?.e];
 
-  const alertsStatus = a.reason === 'trial' ? ['ok', `✅ تجربة مجانية: باقي ${timeLeft(a.until)}`]
+  const alertsStatus = a.reason === 'trial' ? ['ok', `✅ مفعّلة: باقي ${timeLeft(a.until)}`]
+    : a.reason === 'approved' ? ['ok', '✅ مفعّلة من الإدارة']
+    : a.reason === 'requested' ? ['wait', '⏳ طلبك قيد المراجعة']
     : a.reason === 'ib' ? ['ok', '✅ مجانية إلك كعميل وكالة']
     : a.reason === 'paid' ? ['ok', `✅ مشترك لغاية ${day(a.until)}`]
     : a.reason === 'staff' ? ['ok', '✅ حساب الفريق']
     : a.reason === 'employee' ? ['ok', '✅ مجانية: موظف']
     : a.reason === 'vip' ? ['ok', '✅ مجانية إلك']
-    : a.reason === 'trial_over' ? ['bad', 'انتهت التجربة المجانية (14 يوم)']
     : a.reason === 'expired' ? ['bad', `انتهى الاشتراك ${a.until ? day(a.until) : ''}`]
-    : ['off', 'مش مفعّلة'];
+    : ['off', '🔒 بالموافقة: اطلب الاشتراك'];
   const roomsStatus = verified ? ['ok', `✅ مفعّلة: ${ROOM_AR[profile.room || 1]}`]
     : profile.activation_requested_at && !profile.activation_rejected_at ? ['wait', '⏳ طلبك قيد المراجعة']
     : ['off', '🔒 لعملاء وكالة موقع توصيات'];

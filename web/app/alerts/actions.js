@@ -15,6 +15,17 @@ export async function openAlerts() {
   redirect(`${ALERTS_URL}/auth?code=${encodeURIComponent(code)}`);
 }
 
+// member asks for access; staff approve it from the admin queue
+export async function requestAlerts() {
+  const sb = supabaseServer();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) redirect('/login?next=/alerts');
+  const { error } = await sb.rpc('request_alerts');
+  if (error && /phone required/.test(error.message)) redirect('/home?e=phone_needed#phone');
+  revalidatePath('/alerts'); revalidatePath('/home');
+  redirect(error ? '/alerts?e=req' : '/alerts?ok=requested');
+}
+
 const ERR = { 'bad txid': 'txid', 'bad network': 'network', 'too many pending': 'pending', 'txid already used': 'used' };
 
 export async function submitPayment(formData) {

@@ -2,7 +2,7 @@ import TopBar from '../TopBar';
 import { currentUser } from '@/lib/supabase-server';
 import { wa } from '@/lib/brand';
 import ActivationBox, { ACT_ERRORS } from '../activation/box';
-import { openAlerts, submitPayment } from './actions';
+import { openAlerts, submitPayment, requestAlerts } from './actions';
 import CopyButton from './copy';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +14,7 @@ const ERRORS = {
   pending: 'عندك طلبات دفع لسا قيد المراجعة. استنى لنراجعها، أو راسلنا على واتساب.',
   used: 'رقم العملية هاد مسجّل قبل.',
   pay: 'ما قدرنا نسجّل الدفعة، جرّب مرة ثانية أو راسلنا على واتساب.',
+  req: 'ما قدرنا نرسل طلبك، جرّب مرة ثانية أو راسلنا على واتساب.',
 };
 const STATUS_AR = { pending: 'قيد المراجعة', approved: 'تمت الموافقة ✓', rejected: 'مرفوضة' };
 const day = (t) => new Date(t).toLocaleDateString('en-GB', { timeZone: 'Asia/Riyadh' });
@@ -53,13 +54,14 @@ export default async function Alerts({ searchParams }) {
         {ok && (
           <div className="card hl grid">
             <div>
-              <b style={{ fontSize: 17 }}>{access.reason === 'trial' ? 'تجربتك المجانية فعّالة ✅' : 'اشتراكك فعّال ✅'}</b>
+              <b style={{ fontSize: 17 }}>{access.reason === 'trial' ? 'التنبيهات مفعّلة إلك ✅' : 'اشتراكك فعّال ✅'}</b>
               <div className="muted" style={{ marginTop: 4 }}>
-                {access.reason === 'trial' && <>باقي <b>{timeLeft(access.until)}</b> من التجربة المجانية (14 يوم).</>}
+                {access.reason === 'trial' && <>مفعّلة لغاية <span className="ltr">{day(access.until)}</span> (باقي <b>{timeLeft(access.until)}</b>).</>}
                 {access.reason === 'ib' && 'مجاناً لعملاء وكالة موقع توصيات.'}
                 {access.reason === 'staff' && 'حساب فريق العمل.'}
                 {access.reason === 'employee' && 'حساب موظف.'}
                 {access.reason === 'vip' && 'مجاناً إلك.'}
+                {access.reason === 'approved' && 'مفعّلة من الإدارة ✓'}
                 {access.reason === 'paid' && <>اشتراك مدفوع لغاية <span className="ltr">{day(access.until)}</span>.</>}
               </div>
             </div>
@@ -70,17 +72,29 @@ export default async function Alerts({ searchParams }) {
             </div>
           </div>
         )}
-        {!ok && access?.reason === 'trial_over' && (
-          <div className="card"><b>انتهت التجربة المجانية (14 يوم)</b>
-            <div className="muted" style={{ marginTop: 4, lineHeight: 1.8 }}>لتكمّل: افتح حسابك تحت وكالة موقع توصيات وفعّله من تحت (مجاناً للأبد)، أو اشترك بالدفع.</div></div>
+        {searchParams?.ok === 'requested' && (
+          <div className="card hl"><b>وصلنا طلبك ✅</b>
+            <div className="muted" style={{ marginTop: 6, lineHeight: 1.8 }}>بنراجعه وبنفعّلك التنبيهات. ممكن نتواصل معك على واتساب.</div>
+          </div>
+        )}
+        {!ok && access?.reason === 'requested' && searchParams?.ok !== 'requested' && (
+          <div className="card"><b>⏳ طلبك قيد المراجعة</b>
+            <div className="muted" style={{ marginTop: 4, lineHeight: 1.8 }}>أول ما نوافق، بيصير زر «افتح تطبيق التنبيهات» هون.</div></div>
+        )}
+        {!ok && access?.reason === 'not_approved' && (
+          <div className="card hl grid">
+            <b style={{ fontSize: 17 }}>التنبيهات بالموافقة</b>
+            <div className="muted" style={{ lineHeight: 1.8 }}>اطلب الاشتراك وفريقنا بيراجع طلبك ويفعّلك. عملاء وكالة موقع توصيات بتنفتح إلهم مع تفعيل الحساب.</div>
+            <form action={requestAlerts}><button className="btn green" style={{ width: '100%' }}>اطلب الاشتراك بالتنبيهات</button></form>
+          </div>
         )}
         {!ok && access?.reason === 'expired' && (
           <div className="card"><b>انتهى اشتراكك</b> <span className="muted">بتاريخ <span className="ltr">{day(access.until)}</span>. جدّده من تحت، أو فعّل حسابك كعميل وكالة.</span></div>
         )}
 
-        {!profile.ib_verified && (!ok || access.reason === 'trial') && (
+        {!profile.ib_verified && !ok && (
           <>
-            <h2>{ok ? 'خلّيها مجانية بعد التجربة' : 'مجاناً لعملائنا'}</h2>
+            <h2>عميل وكالة؟ فعّل حسابك</h2>
             <div className="muted" style={{ lineHeight: 1.8 }}>
               التنبيهات وغرف التوصيات مجانية لكل حدا عنده حساب تداول تحت وكالة موقع توصيات.
               ما عندك؟ اختار «ما عندي حساب تحت وكالتكم» واكتب رقم واتساب، وفريقنا بيساعدك تفتح أو تنقل حسابك.

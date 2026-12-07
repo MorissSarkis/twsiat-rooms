@@ -71,6 +71,14 @@ export async function grantAlerts(formData) {
   revalidatePath('/admin');
 }
 
+// approve (on) / revoke or reject (off) alerts access, no end date
+export async function setAlerts(formData) {
+  const { sb } = await staff();
+  await sb.rpc('admin_set_alerts', { p_user: String(formData.get('id')), p_on: formData.get('on') === '1' });
+  revalidatePath('/admin');
+  revalidatePath('/admin/members');
+}
+
 // free alerts for any number of days (extends the trial; 0 ends it)
 export async function extendTrial(formData) {
   const { sb } = await staff();

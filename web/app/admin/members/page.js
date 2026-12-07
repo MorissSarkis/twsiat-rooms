@@ -1,11 +1,11 @@
 import TopBar from '../../TopBar';
 import { currentUser } from '@/lib/supabase-server';
 import { when } from '@/lib/format';
-import { grantAlerts, setRole, setRoom, extendTrial } from '../actions';
+import { grantAlerts, setRole, setRoom, extendTrial, setAlerts } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
-const FILTERS = [['', 'الكل'], ['pending', 'طلبات تفعيل'], ['transfer', 'بدهم نقل حساب'], ['ib', 'عملاء الوكالة'], ['trial', 'تجربة مجانية'], ['paid', 'اشتراك مدفوع'], ['none', 'مسجّلين بس'], ['staff', 'الفريق']];
+const FILTERS = [['', 'الكل'], ['pending', 'طلبات تفعيل'], ['transfer', 'بدهم نقل حساب'], ['ib', 'عملاء الوكالة'], ['trial', 'مفعّلة لمدة'], ['paid', 'اشتراك مدفوع'], ['none', 'مسجّلين بس'], ['staff', 'الفريق']];
 const PER_PAGE = 50;
 const ROLES = [['client', 'عميل'], ['vip', 'عميل مجاني (VIP)'], ['employee', 'موظف (تنبيهات وغرف بس)'], ['analyst', 'محلل (بيكتب توصيات)'], ['manager', 'مدير'], ['admin', 'أدمن']];
 
@@ -112,17 +112,18 @@ export default async function Members({ searchParams }) {
               {m.activation_rejected_at && <div className="bad" style={{ fontSize: 13 }}>رُفض الطلب <span className="ltr">{when(m.activation_rejected_at)}</span>{m.activation_note ? ` — ${m.activation_note}` : ''}</div>}
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <span className="muted">
-                  التنبيهات: {m.alerts_reason === 'ib' ? 'مجاني (وكالة)' : m.alerts_reason === 'staff' ? 'فريق' : m.alerts_reason === 'employee' ? 'موظف' : m.alerts_reason === 'vip' ? 'مجاني (VIP)'
+                  التنبيهات: {m.alerts_reason === 'ib' ? 'مجاني (وكالة)' : m.alerts_reason === 'staff' ? 'فريق' : m.alerts_reason === 'employee' ? 'موظف' : m.alerts_reason === 'vip' ? 'مجاني (VIP)' : m.alerts_reason === 'approved' ? 'موافق عليها' : m.alerts_reason === 'requested' ? <span style={{ color: 'var(--gold)' }}>طلب اشتراك</span>
                     : paid ? <>مدفوع لغاية <span className="ltr">{when(m.alerts_paid_until)}</span></>
-                    : m.alerts_reason === 'trial' ? <>تجربة لغاية <span className="ltr">{when(m.alerts_trial_until)}</span></>
+                    : m.alerts_reason === 'trial' ? <>لغاية <span className="ltr">{when(m.alerts_trial_until)}</span></>
                     : m.alerts_paid_until ? <span className="bad">انتهى <span className="ltr">{when(m.alerts_paid_until)}</span></span> : 'لا'}
                 </span>
                 {!['ib', 'staff', 'employee', 'vip'].includes(m.alerts_reason) && (
                   <div className="row" style={{ flexWrap: 'nowrap' }}>
+                    <form action={setAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="on" value={m.alerts_reason === 'approved' ? '0' : '1'} /><button className={m.alerts_reason === 'approved' ? 'btn red' : 'btn green'} style={{ minHeight: 32, padding: '0 10px' }}>{m.alerts_reason === 'approved' ? 'أوقف التنبيهات' : 'وافق (دائم)'}</button></form>
                     <form action={extendTrial} className="row" style={{ flexWrap: 'nowrap', gap: 4 }}>
                       <input type="hidden" name="id" value={m.id} />
                       <input name="days" type="number" min="1" max="3660" defaultValue="14" required dir="ltr" style={{ width: 64, minHeight: 32, padding: '0 6px' }} />
-                      <button className="btn ghost" style={{ minHeight: 32, padding: '0 10px' }}>يوم مجاني</button>
+                      <button className="btn ghost" style={{ minHeight: 32, padding: '0 10px' }}>يوم</button>
                     </form>
                     <form action={grantAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="days" value="30" /><button className="btn ghost" style={{ minHeight: 32, padding: '0 10px' }}>مدفوع +30</button></form>
                     {paid && <form action={grantAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="days" value="0" /><button className="btn red" style={{ minHeight: 32, padding: '0 10px' }}>إيقاف</button></form>}
