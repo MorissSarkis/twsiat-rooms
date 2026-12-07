@@ -1,7 +1,7 @@
 import TopBar from '../../TopBar';
 import { currentUser } from '@/lib/supabase-server';
 import { when } from '@/lib/format';
-import { grantAlerts, setRole, setRoom, extendTrial, setAlerts } from '../actions';
+import { grantAlerts, setRole, setRoom, extendTrial, setAlerts, unverifyClient } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,6 +98,9 @@ export default async function Members({ searchParams }) {
                   <button className="btn ghost" style={{ minHeight: 32, padding: '0 12px' }}>حفظ</button>
                 </form>
               )}
+              {m.ib_verified && m.role === 'client' && (
+                <form action={unverifyClient}><input type="hidden" name="id" value={m.id} /><button className="btn red" style={{ minHeight: 32, padding: '0 12px' }}>إلغاء التفعيل (الغرف والتنبيهات)</button></form>
+              )}
               {m.ib_verified && (
                 <form action={setRoom} className="row" style={{ gap: 8 }}>
                   <input type="hidden" name="id" value={m.id} />
@@ -112,21 +115,22 @@ export default async function Members({ searchParams }) {
               {m.activation_rejected_at && <div className="bad" style={{ fontSize: 13 }}>رُفض الطلب <span className="ltr">{when(m.activation_rejected_at)}</span>{m.activation_note ? ` — ${m.activation_note}` : ''}</div>}
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <span className="muted">
-                  التنبيهات: {m.alerts_reason === 'ib' ? 'مجاني (وكالة)' : m.alerts_reason === 'staff' ? 'فريق' : m.alerts_reason === 'employee' ? 'موظف' : m.alerts_reason === 'vip' ? 'مجاني (VIP)' : m.alerts_reason === 'approved' ? 'موافق عليها' : m.alerts_reason === 'requested' ? <span style={{ color: 'var(--gold)' }}>طلب اشتراك</span>
+                  التنبيهات: {m.alerts_reason === 'ib' ? 'مجاني (وكالة)' : m.alerts_reason === 'staff' ? 'فريق' : m.alerts_reason === 'employee' ? 'موظف' : m.alerts_reason === 'vip' ? 'مجاني (VIP)' : m.alerts_reason === 'approved' ? 'موافق عليها' : m.alerts_reason === 'blocked' ? <span className="bad">موقوفة</span> : m.alerts_reason === 'requested' ? <span style={{ color: 'var(--gold)' }}>طلب اشتراك</span>
                     : paid ? <>مدفوع لغاية <span className="ltr">{when(m.alerts_paid_until)}</span></>
                     : m.alerts_reason === 'trial' ? <>لغاية <span className="ltr">{when(m.alerts_trial_until)}</span></>
                     : m.alerts_paid_until ? <span className="bad">انتهى <span className="ltr">{when(m.alerts_paid_until)}</span></span> : 'لا'}
                 </span>
-                {!['ib', 'staff', 'employee', 'vip'].includes(m.alerts_reason) && (
+                {!['staff', 'employee', 'vip'].includes(m.alerts_reason) && (
                   <div className="row" style={{ flexWrap: 'nowrap' }}>
-                    <form action={setAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="on" value={['approved', 'trial'].includes(m.alerts_reason) ? '0' : '1'} /><button className={['approved', 'trial'].includes(m.alerts_reason) ? 'btn red' : 'btn green'} style={{ minHeight: 32, padding: '0 10px' }}>{['approved', 'trial'].includes(m.alerts_reason) ? 'أوقف التنبيهات' : 'وافق (دائم)'}</button></form>
+                    <form action={setAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="on" value={['approved', 'trial', 'ib', 'paid'].includes(m.alerts_reason) ? '0' : '1'} /><button className={['approved', 'trial', 'ib', 'paid'].includes(m.alerts_reason) ? 'btn red' : 'btn green'} style={{ minHeight: 32, padding: '0 10px' }}>{['approved', 'trial', 'ib', 'paid'].includes(m.alerts_reason) ? 'أوقف التنبيهات' : 'وافق (دائم)'}</button></form>
+                    {m.alerts_reason !== 'ib' && (<>
                     <form action={extendTrial} className="row" style={{ flexWrap: 'nowrap', gap: 4 }}>
                       <input type="hidden" name="id" value={m.id} />
                       <input name="days" type="number" min="1" max="3660" defaultValue="14" required dir="ltr" style={{ width: 64, minHeight: 32, padding: '0 6px' }} />
                       <button className="btn ghost" style={{ minHeight: 32, padding: '0 10px' }}>يوم</button>
                     </form>
                     <form action={grantAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="days" value="30" /><button className="btn ghost" style={{ minHeight: 32, padding: '0 10px' }}>مدفوع +30</button></form>
-                    {paid && <form action={grantAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="days" value="0" /><button className="btn red" style={{ minHeight: 32, padding: '0 10px' }}>إيقاف</button></form>}
+                    </>)}
                   </div>
                 )}
               </div>

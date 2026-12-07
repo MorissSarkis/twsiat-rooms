@@ -71,6 +71,15 @@ export async function grantAlerts(formData) {
   revalidatePath('/admin');
 }
 
+// agency client leaves the agency: rooms and agency alerts end (balance history stays)
+export async function unverifyClient(formData) {
+  const { sb } = await staff();
+  await sb.from('profiles').update({ ib_verified: false, verified_at: null, verified_by: null })
+    .eq('id', String(formData.get('id'))).eq('role', 'client');
+  revalidatePath('/admin');
+  revalidatePath('/admin/members');
+}
+
 // approve (on) / revoke or reject (off) alerts access, no end date
 export async function setAlerts(formData) {
   const { sb } = await staff();

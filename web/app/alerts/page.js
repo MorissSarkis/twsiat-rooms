@@ -81,7 +81,7 @@ export default async function Alerts({ searchParams }) {
           <div className="card"><b>⏳ طلبك قيد المراجعة</b>
             <div className="muted" style={{ marginTop: 4, lineHeight: 1.8 }}>أول ما نوافق، بيصير زر «افتح تطبيق التنبيهات» هون.</div></div>
         )}
-        {!ok && access?.reason === 'not_approved' && (
+        {!ok && ['not_approved', 'blocked'].includes(access?.reason) && (
           <div className="card hl grid">
             <b style={{ fontSize: 17 }}>التنبيهات بالموافقة</b>
             <div className="muted" style={{ lineHeight: 1.8 }}>اطلب الاشتراك وفريقنا بيراجع طلبك ويفعّلك. عملاء وكالة موقع توصيات بتنفتح إلهم مع تفعيل الحساب.</div>

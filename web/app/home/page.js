@@ -42,6 +42,7 @@ export default async function Home({ searchParams }) {
   const alertsStatus = a.reason === 'trial' ? ['ok', `✅ مفعّلة: باقي ${timeLeft(a.until)}`]
     : a.reason === 'approved' ? ['ok', '✅ مفعّلة من الإدارة']
     : a.reason === 'requested' ? ['wait', '⏳ طلبك قيد المراجعة']
+    : a.reason === 'blocked' ? ['bad', 'موقوفة']
     : a.reason === 'ib' ? ['ok', '✅ مجانية إلك كعميل وكالة']
     : a.reason === 'paid' ? ['ok', `✅ مشترك لغاية ${day(a.until)}`]
     : a.reason === 'staff' ? ['ok', '✅ حساب الفريق']
