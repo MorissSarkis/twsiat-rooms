@@ -119,7 +119,7 @@ export default async function Members({ searchParams }) {
                 </span>
                 {!['ib', 'staff', 'employee', 'vip'].includes(m.alerts_reason) && (
                   <div className="row" style={{ flexWrap: 'nowrap' }}>
-                    <form action={setAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="on" value={m.alerts_reason === 'approved' ? '0' : '1'} /><button className={m.alerts_reason === 'approved' ? 'btn red' : 'btn green'} style={{ minHeight: 32, padding: '0 10px' }}>{m.alerts_reason === 'approved' ? 'أوقف التنبيهات' : 'وافق (دائم)'}</button></form>
+                    <form action={setAlerts}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="on" value={['approved', 'trial'].includes(m.alerts_reason) ? '0' : '1'} /><button className={['approved', 'trial'].includes(m.alerts_reason) ? 'btn red' : 'btn green'} style={{ minHeight: 32, padding: '0 10px' }}>{['approved', 'trial'].includes(m.alerts_reason) ? 'أوقف التنبيهات' : 'وافق (دائم)'}</button></form>
                     <form action={extendTrial} className="row" style={{ flexWrap: 'nowrap', gap: 4 }}>
                       <input type="hidden" name="id" value={m.id} />
                       <input name="days" type="number" min="1" max="3660" defaultValue="14" required dir="ltr" style={{ width: 64, minHeight: 32, padding: '0 6px' }} />
