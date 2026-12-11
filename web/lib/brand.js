@@ -3,6 +3,6 @@ export const LOGO_URL = 'https://www.twsiat.com/wp-content/uploads/2025/02/cropp
 export const WHATSAPP_URL = 'https://wa.me/97145616847';
 export const wa = (text) => `${WHATSAPP_URL}?text=${encodeURIComponent(text)}`;
 // Partner brokers (IB), in priority order — shown in the activation form.
-export const BROKERS = ['Exness', 'AvaTrade', 'XTB', 'ATFX', 'Windsor Brokers', 'Equiti', 'Taurex'];
+export const BROKERS = ['Exness', 'AvaTrade', 'XTB', 'ATFX', 'Windsor Brokers', 'Equiti', 'Taurex', 'Ingot'];
 // The pivot alerts app (separate server, login handed over with a one-time code).
 export const ALERTS_URL = process.env.NEXT_PUBLIC_ALERTS_URL || 'https://alerts.twsiat.com';
