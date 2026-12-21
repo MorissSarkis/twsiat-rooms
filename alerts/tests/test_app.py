@@ -310,3 +310,21 @@ def test_crypto_shows_two_decimals():
     assert svc._digits({"group": "crypto"}, "SOLUSD", 101.17) == 2
     assert svc._digits({"group": "crypto"}, "XRPUSD", 2.48) == 4
     assert svc._digits({"group": "crypto", "digits": 3}, "SOLUSD", 101.17) == 3
+
+
+def test_watchlist_new_member_chooses_and_gets_only_those():
+    svc, _, _, app = make_members()
+    c, _ = member(app, "code1")
+    s = c.get("/api/state").json()["settings"]
+    assert s.get("watch") is None                              # new member: asked once
+    names = [a["name"] for a in c.get("/api/state").json()["assets"]]
+    assert c.post("/api/settings", json={"watch": []}).status_code == 400      # at least one
+    r = c.post("/api/settings", json={"watch": [names[0], "NOPE"]})
+    assert r.status_code == 200 and r.json()["settings"]["watch"] == [names[0]]
+    st = c.get("/api/state").json()["assets"]
+    assert [a["name"] for a in st if a["watched"]] == [names[0]]
+    uid = next(u for u in svc.state["users"])
+    assert svc.visible(uid, {"kind": "CROSS", "asset": names[0], "level": "P"})
+    assert not svc.visible(uid, {"kind": "CROSS", "asset": names[1], "level": "P"})
+    assert c.post("/api/settings", json={"watch": "all"}).json()["settings"]["watch"] == "all"
+    assert svc.visible(uid, {"kind": "CROSS", "asset": names[1], "level": "P"})

@@ -51,6 +51,10 @@ class AlertService:
             s.setdefault(k, {})
         s.setdefault("history", [])
         self._defaults(s["settings"])          # "settings" = the owner (password login), as before
+        # watchlist: people who used the app before it existed keep every asset; new people choose on first open
+        s["settings"].setdefault("watch", "all")
+        for u in s["users"].values():
+            u.setdefault("watch", "all")
         return s
 
     def _defaults(self, st):
@@ -83,6 +87,9 @@ class AlertService:
         if item.get("kind") == "test":
             return item.get("to", "owner") == (uid or "owner")
         s = self.user_settings(uid)
+        w = s.get("watch")
+        if isinstance(w, list) and item.get("asset") and item.get("asset") not in w:   # not on their watchlist
+            return False
         if item.get("kind") == "NEAR" and not s["approach"]:
             return False
         lv = item.get("level")
@@ -262,6 +269,7 @@ class AlertService:
                 item = {"name": name, "group": a.get("group", ""), "price": price,
                         "quote_t": qt(self._resolved[name]) if qt and name in self._resolved else None,
                         "muted": name in settings["muted"],
+                        "watched": not isinstance(settings.get("watch"), list) or name in settings["watch"],
                         "error": self.errors.get(name)}
                 if ctx:
                     trend, anchor, manual = self.effective_trend(name)
@@ -303,9 +311,16 @@ class AlertService:
             self.state["overrides"].pop(name, None)
         self.save()
 
-    def update_settings(self, muted=None, levels=None, approach=None, uid="owner", lang=None):
+    def update_settings(self, muted=None, levels=None, approach=None, uid="owner", lang=None, watch=None):
         s = self.user_settings(uid)
+        if watch is not None and watch != "all":
+            names = {a["name"] for a in self.assets}
+            watch = [w for w in dict.fromkeys(watch) if w in names] if isinstance(watch, list) else []
+            if not watch:
+                raise ValueError("pick at least one asset")
         with self.lock:
+            if watch is not None:
+                s["watch"] = watch
             if muted is not None:
                 s["muted"] = [m for m in muted if any(a["name"] == m for a in self.assets)]
             if levels is not None:

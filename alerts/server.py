@@ -367,7 +367,11 @@ def create_app(service, hub: PushHub, password: str, data_dir: str, directory=No
     async def settings(req: Request):
         uid = need_auth(req)
         b = await req.json()
-        service.update_settings(b.get("muted"), b.get("levels"), b.get("approach"), uid=uid, lang=b.get("lang"))
+        try:
+            service.update_settings(b.get("muted"), b.get("levels"), b.get("approach"), uid=uid, lang=b.get("lang"),
+                                    watch=b.get("watch"))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
         return {"ok": True, "settings": service.user_settings(uid)}
 
     # manual bottom/top: one for everyone, so the team sets it

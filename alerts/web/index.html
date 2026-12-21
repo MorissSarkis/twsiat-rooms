@@ -113,6 +113,18 @@
                min-width:16px; height:16px; border-radius:8px; padding:0 4px; line-height:16px; }
   /* detail sheet */
   .sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:10; display:none; }
+  .wl { position:fixed; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; }
+  .wl.hidden { display:none; }
+  .wl-head { padding:18px 16px 8px; }
+  .wl-head h2 { margin:0 0 4px; font-size:20px; }
+  .wl-head p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+  .wl-all { margin:12px 16px 4px; }
+  .wl-search { margin:8px 16px; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; font-size:15px; }
+  .wl-list { flex:1; overflow:auto; padding:0 16px 12px; }
+  .wl-row { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .wl-row input { width:20px; height:20px; accent-color:var(--amber); }
+  .wl-foot { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:flex; gap:10px; align-items:center; }
+  .wl-foot .btn { flex:1; }
   .sheet { position:fixed; left:0; right:0; bottom:0; z-index:11; background:var(--card); border-radius:20px 20px 0 0;
            max-height:88vh; overflow:auto; padding:8px 16px calc(20px + var(--safe-b)); transform:translateY(100%);
            transition:transform .25s ease; max-width:760px; margin:0 auto; }
@@ -192,6 +204,11 @@
       </div>
     </div>
     <div class="sec">
+      <h3 data-i18n="wlSec">قائمة المتابعة</h3>
+      <p id="wlSummary"></p>
+      <button class="btn ghost" id="wlEdit" data-i18n="wlEdit">تعديل القائمة</button>
+    </div>
+    <div class="sec">
       <h3 data-i18n="mutedTitle">الأصول المكتومة</h3>
       <p data-i18n="mutedHelp">أصل مكتوم ما بيبعت إشعار، بس تنبيهاته بتضل بالسجل. للكتم افتح الأصل من قائمة الأصول.</p>
       <div id="mutedList" style="color:var(--muted);font-size:14px"></div>
@@ -216,6 +233,14 @@
     <span data-i18n="navSettings">الإعدادات</span></button>
 </nav>
 
+<div class="wl hidden" id="wl">
+  <div class="wl-head"><h2 data-i18n="wlTitle">شو بدك تتابع؟</h2><p data-i18n="wlHelp">اختار أصل واحد على الأقل. بيوصلك تنبيه بس على الأصول اللي بقائمتك، وفيك تغيّرها بأي وقت من الإعدادات.</p></div>
+  <button class="btn ghost wl-all" id="wlAll"></button>
+  <div class="chips" id="wlGroups" style="padding:0 16px"></div>
+  <input class="wl-search" id="wlSearch" type="search" autocomplete="off">
+  <div class="wl-list" id="wlList"></div>
+  <div class="wl-foot"><span id="wlCount" style="color:var(--muted);font-size:13px;white-space:nowrap"></span><button class="btn ghost hidden" id="wlCancel" data-i18n="cancel">إلغاء</button><button class="btn" id="wlSave" data-i18n="wlSave">احفظ القائمة</button></div>
+</div>
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
@@ -225,6 +250,7 @@ const LEVELS = ["R3","R2","R1","P","S1","S2","S3"];
 const I18N = {
   ar: {
     appName: "تنبيهات البيفوت", sortNear: "الأقرب لمستوى", sortUp: "الأكثر ارتفاعاً اليوم", sortDown: "الأكثر انخفاضاً اليوم", sortList: "حسب القائمة", sortAria: "ترتيب",
+    wlTitle: "شو بدك تتابع؟", wlHelp: "اختار أصل واحد على الأقل. بيوصلك تنبيه بس على الأصول اللي بقائمتك، وفيك تغيّرها بأي وقت من الإعدادات.", wlAll: (n) => `كل الأصول (${n})`, wlAllOn: (n) => `✓ كل الأصول (${n})`, wlSearch: "ابحث: GOLD، EUR، BTC…", wlSave: "احفظ القائمة", wlCount: (n) => `مختار: ${n}`, wlMin: "اختار أصل واحد على الأقل", wlSec: "قائمة المتابعة", wlEdit: "تعديل القائمة", wlEveryAsset: "كل الأصول", wlSome: (n) => `${n} أصل`, cancel: "إلغاء", noMatch: "ما في نتيجة",
     g_all: "الكل", g_forex: "فوركس", g_commodities: "سلع", g_indices: "مؤشرات", g_crypto: "كريبتو", g_stocks: "أسهم",
     count: (n) => `${n} أصل`, min: "دقيقة", hour: "ساعة", day: "يوم",
     stale: (x) => `آخر سعر قبل ${x} (السوق مغلق أو لا يوجد تداول)`,
@@ -259,6 +285,7 @@ const I18N = {
   },
   en: {
     appName: "Pivot Alerts", sortNear: "Closest to a level", sortUp: "Top gainers today", sortDown: "Top losers today", sortList: "List order", sortAria: "Sort",
+    wlTitle: "What do you want to follow?", wlHelp: "Pick at least one asset. You only get alerts for the assets on your list, and you can change it any time in Settings.", wlAll: (n) => `All assets (${n})`, wlAllOn: (n) => `✓ All assets (${n})`, wlSearch: "Search: GOLD, EUR, BTC…", wlSave: "Save list", wlCount: (n) => `Selected: ${n}`, wlMin: "Pick at least one asset", wlSec: "Watchlist", wlEdit: "Edit list", wlEveryAsset: "All assets", wlSome: (n) => `${n} assets`, cancel: "Cancel", noMatch: "No match",
     g_all: "All", g_forex: "Forex", g_commodities: "Commodities", g_indices: "Indices", g_crypto: "Crypto", g_stocks: "Stocks",
     count: (n) => `${n} assets`, min: "min", hour: "h", day: "d",
     stale: (x) => `Last price ${x} ago (market closed or no trading)`,
@@ -393,7 +420,7 @@ function nearText(a) {
 }
 
 function renderAssets() {
-  let list = S.assets.filter(a => S.group === "all" || a.group === S.group);
+  let list = S.assets.filter(a => a.watched !== false && (S.group === "all" || a.group === S.group));
   const sortBy = $("sort").value;
   if (sortBy === "near")
     list = [...list].sort((x, y) => (x.nearest?.atr_frac ?? 9) - (y.nearest?.atr_frac ?? 9));
@@ -515,6 +542,7 @@ function renderSettings() {
     const s = new Set(S.settings.levels); s.has(c.dataset.k) ? s.delete(c.dataset.k) : s.add(c.dataset.k); saveSettings({ levels: [...s] });
   });
   $("approach").checked = !!S.settings.approach;
+  wlSummary();
   $("mutedList").textContent = S.settings.muted.length ? S.settings.muted.join(t("listSep")) : t("noMuted");
   const me = S.me || {};
   const plan = me.reason === "ib" ? t("planIb")
@@ -527,6 +555,50 @@ function renderSettings() {
     + (me.stats ? `<br>${t("usersPush")}: <span class="num">${me.stats.people}</span> · ${t("devices")}: <span class="num">${me.stats.devices}</span>` : "");
 }
 $("approach").onchange = (e) => saveSettings({ approach: e.target.checked });
+
+// ---------- watchlist ----------
+const WL = { sel: new Set(), all: false, group: "all", q: "", first: false };
+function wlSummary() {
+  const w = S.settings && S.settings.watch;
+  $("wlSummary").textContent = !Array.isArray(w) ? t("wlEveryAsset") : `${t("wlSome", w.length)}: ${w.join(t("listSep"))}`;
+}
+function openWatchlist(first) {
+  const w = S.settings && S.settings.watch;
+  WL.first = !!first; WL.all = !Array.isArray(w) && !first; WL.group = "all"; WL.q = "";
+  WL.sel = new Set(Array.isArray(w) ? w : WL.all ? S.assets.map(a => a.name) : []);
+  $("wlSearch").value = ""; $("wlSearch").placeholder = t("wlSearch");
+  $("wlCancel").classList.toggle("hidden", WL.first);
+  $("wl").classList.remove("hidden"); renderWatchlist();
+}
+function renderWatchlist() {
+  const n = S.assets.length;
+  $("wlAll").textContent = WL.all ? t("wlAllOn", n) : t("wlAll", n);
+  $("wlAll").className = "btn wl-all " + (WL.all ? "" : "ghost");
+  $("wlGroups").innerHTML = GROUPS.map(k => `<button class="chip ${WL.group===k?"on":""}" data-g="${k}">${t("g_" + k)}</button>`).join("");
+  $("wlGroups").querySelectorAll(".chip").forEach(c => c.onclick = () => { WL.group = c.dataset.g; renderWatchlist(); });
+  const q = WL.q.trim().toLowerCase().replace(/[\s/]/g, "");
+  const list = S.assets.filter(a => (WL.group === "all" || a.group === WL.group)
+    && (!q || a.name.toLowerCase().replace(/[\s/]/g, "").includes(q) || (t("g_" + a.group) || "").includes(WL.q.trim())));
+  $("wlList").innerHTML = list.map(a => `<label class="wl-row"><span><b>${esc(a.name)}</b> <span style="color:var(--muted);font-size:12px">${t("g_" + a.group)}</span></span>
+      <input type="checkbox" data-n="${esc(a.name)}" ${WL.all || WL.sel.has(a.name) ? "checked" : ""}></label>`).join("") || `<div class="empty">${t("noMatch")}</div>`;
+  $("wlList").querySelectorAll("input").forEach(i => i.onchange = () => {
+    if (WL.all) { WL.all = false; WL.sel = new Set(S.assets.map(a => a.name)); }
+    i.checked ? WL.sel.add(i.dataset.n) : WL.sel.delete(i.dataset.n); renderWatchlist();
+  });
+  const cnt = WL.all ? n : WL.sel.size;
+  $("wlCount").textContent = t("wlCount", cnt);
+  $("wlSave").disabled = cnt === 0; $("wlSave").style.opacity = cnt ? 1 : .5;
+}
+$("wlAll").onclick = () => { WL.all = !WL.all; WL.sel = new Set(WL.all ? S.assets.map(a => a.name) : []); renderWatchlist(); };
+$("wlSearch").oninput = (e) => { WL.q = e.target.value; renderWatchlist(); };
+$("wlCancel").onclick = () => $("wl").classList.add("hidden");
+$("wlEdit").onclick = () => openWatchlist(false);
+$("wlSave").onclick = async () => {
+  const all = WL.all || WL.sel.size === S.assets.length;
+  if (!all && !WL.sel.size) return toast(t("wlMin"));
+  $("wl").classList.add("hidden");
+  await saveSettings({ watch: all ? "all" : [...WL.sel] });
+};
 async function saveSettings(patch) {
   try { const j = await api("/api/settings", { method: "POST", body: JSON.stringify(patch) }); S.settings = j.settings; renderSettings(); await loadState(); toast(t("saved")); }
   catch (e) { toast(e.message); }
@@ -602,6 +674,7 @@ async function loadState() {
     $("dot").className = "dot " + (age < 120 ? "on" : "off");
     $("updated").innerHTML = S.lastPoll ? `${t("live")} · <span class="num">${new Date(S.lastPoll).toLocaleTimeString("en-GB")}</span>` : t("waiting");
     renderAssets(); renderSettings();
+    if (S.settings.watch == null && $("wl").classList.contains("hidden")) openWatchlist(true);
     if (S.openAsset) { const keep = document.activeElement && document.activeElement.id === "anchorIn"; if (!keep) renderSheet(); }
   } catch (e) { if (e.message !== "auth") { $("dot").className = "dot off"; $("updated").textContent = t("noConn"); } }
 }
