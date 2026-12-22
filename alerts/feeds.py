@@ -220,7 +220,14 @@ class SupabaseFeed:
         cached = self._daily.get(sym)
         if cached and cached[0] == today and time.time() - cached[2] < 6 * 3600:
             return cached[1]
-        rows = self._rpc("alerts_daily", {"p_token": self.token, "p_symbol": sym, "p_days": 420})
+        try:
+            rows = self._rpc("alerts_daily", {"p_token": self.token, "p_symbol": sym, "p_days": 420})
+        except Exception as e:                      # slow database (e.g. right after a restart): retried next round
+            if cached:
+                return cached[1]
+            if "57014" in str(e) or "timeout" in str(e).lower():
+                raise RuntimeError(f"history loading: {sym}") from e
+            raise
         if not rows:
             raise RuntimeError(f"history loading: no daily bars yet for {sym}")
         df = pd.DataFrame(rows, columns=["day", "open", "high", "low", "close"])
