@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e141b">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="البيفوت">
@@ -14,9 +14,9 @@
 <title>تنبيهات البيفوت</title>
 <style>
   :root {
-    --bg:#0e141b; --card:#151d27; --card2:#1a2430; --line:#233042; --text:#e6edf5; --muted:#8a9bb0; --dim:#5d6e83;
-    --green:#26c676; --green-bg:rgba(38,198,118,.12); --red:#ef5350; --red-bg:rgba(239,83,80,.12);
-    --amber:#f5b53f; --amber-bg:rgba(245,181,63,.12); --stop:#ff6b6b;
+    --bg:#f4f6fa; --card:#ffffff; --card2:#eef2f8; --line:#e2e7ef; --text:#26303c; --muted:#6b7686; --dim:#9aa4b2;
+    --green:#12a05c; --green-bg:rgba(18,160,92,.10); --red:#e5484d; --red-bg:rgba(229,72,77,.10);
+    --amber:#4a63d3; --amber-bg:rgba(74,99,211,.10); --stop:#e5484d;   /* light theme: white, blue buttons, green up / red down */
     --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -24,7 +24,7 @@
     font-family:"IBM Plex Sans Arabic", -apple-system, "Segoe UI", Tahoma, sans-serif; font-size:15px; }
   .num { font-family:"IBM Plex Mono", ui-monospace, Menlo, monospace; direction:ltr; unicode-bidi:isolate;
          font-variant-numeric:tabular-nums; font-weight:500; }
-  header { position:sticky; top:0; z-index:5; background:rgba(14,20,27,.92); backdrop-filter:blur(10px);
+  header { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(10px);
            padding:calc(12px + var(--safe-t)) 16px 10px; border-bottom:1px solid var(--line); }
   .hrow { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   h1 { font-size:18px; margin:0; font-weight:700; }
@@ -42,7 +42,7 @@
             display:flex; gap:12px; align-items:center; justify-content:space-between; font-size:14px; }
   .banner b { display:block; margin-bottom:2px; }
   .btn { font:inherit; font-size:14px; font-weight:600; padding:10px 16px; border-radius:10px; border:0; cursor:pointer;
-         background:var(--amber); color:#1a1205; white-space:nowrap; }
+         background:var(--amber); color:#fff; white-space:nowrap; }
   .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
   .btn.danger { background:transparent; color:var(--red); border:1px solid rgba(239,83,80,.4); }
   .btn:disabled { opacity:.5; }
@@ -50,6 +50,7 @@
   .sorter select { font:inherit; font-size:13px; background:var(--card); color:var(--text); border:1px solid var(--line);
                    border-radius:8px; padding:5px 8px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; cursor:pointer; }
+  .card, .al, .sec { box-shadow:0 1px 3px rgba(20,30,50,.06); }
   .card.muted { opacity:.55; }
   .crow { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
   .name { font-weight:700; font-size:15px; letter-spacing:.2px; }
@@ -70,8 +71,8 @@
   .ladder .tick.S { background:var(--red); } .ladder .tick.R { background:var(--green); } .ladder .tick.P { background:var(--amber); height:16px; top:7px; }
   .ladder .lab { position:absolute; top:-3px; font-size:9.5px; color:var(--dim); transform:translateX(-50%); font-family:"IBM Plex Mono", monospace; }
   .ladder .mark { position:absolute; top:6px; width:18px; height:18px; margin-left:-9px; border-radius:50%;
-                  background:#fff; border:4px solid var(--bg); box-shadow:0 0 0 1px rgba(255,255,255,.4); transition:left .6s ease; }
-  .ladder .out { position:absolute; top:7px; font-size:12px; color:#fff; }
+                  background:#26303c; border:4px solid var(--card); box-shadow:0 0 0 1px rgba(0,0,0,.15); transition:left .6s ease; }
+  .ladder .out { position:absolute; top:7px; font-size:12px; color:var(--text); }
   .err { color:var(--red); font-size:12px; margin-top:6px; }
   /* alerts */
   .day { color:var(--muted); font-size:12px; margin:18px 2px 8px; font-weight:600; }
@@ -81,7 +82,7 @@
   .al.break { border-inline-start-color:var(--stop); background:rgba(255,107,107,.06); }
   .al .t { display:flex; justify-content:space-between; gap:10px; font-weight:600; }
   .al .time { color:var(--dim); font-size:12px; font-weight:400; flex:none; }
-  .al .b { white-space:pre-line; color:#c8d3df; font-size:14px; margin-top:6px; line-height:1.6; }
+  .al .b { white-space:pre-line; color:#4b5563; font-size:14px; margin-top:6px; line-height:1.6; }
   .empty { text-align:center; color:var(--muted); padding:48px 16px; }
   /* settings */
   .sec { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
@@ -101,13 +102,13 @@
             font-family:"IBM Plex Mono", monospace; font-size:14px; cursor:pointer; }
   .lvchip.on.S { background:var(--red-bg); color:var(--red); border-color:rgba(239,83,80,.4); }
   .lvchip.on.R { background:var(--green-bg); color:var(--green); border-color:rgba(38,198,118,.4); }
-  .lvchip.on.P { background:var(--amber-bg); color:var(--amber); border-color:rgba(245,181,63,.4); }
+  .lvchip.on.P { background:var(--amber-bg); color:var(--amber); border-color:rgba(74,99,211,.4); }
   /* bottom nav */
-  nav { position:fixed; bottom:0; left:0; right:0; z-index:6; display:flex; background:rgba(21,29,39,.96); backdrop-filter:blur(10px);
+  nav { position:fixed; bottom:0; left:0; right:0; z-index:6; display:flex; background:rgba(255,255,255,.97); border-top:1px solid var(--line); backdrop-filter:blur(10px);
         border-top:1px solid var(--line); padding-bottom:var(--safe-b); }
   nav button { flex:1; background:none; border:0; color:var(--dim); font:inherit; font-size:12px; padding:10px 0 9px; cursor:pointer;
                display:flex; flex-direction:column; align-items:center; gap:3px; position:relative; }
-  nav button.on { color:var(--text); }
+  nav button.on { color:var(--amber); }
   nav svg { width:22px; height:22px; }
   nav .badge { position:absolute; top:6px; left:calc(50% - 20px); background:var(--red); color:#fff; font-size:10px;
                min-width:16px; height:16px; border-radius:8px; padding:0 4px; line-height:16px; }
@@ -133,7 +134,7 @@
   .lvtable { width:100%; border-collapse:collapse; margin:10px 0 6px; }
   .lvtable td { padding:9px 4px; border-bottom:1px solid var(--line); font-size:14px; }
   .lvtable td:last-child { text-align:left; color:var(--muted); font-size:13px; }
-  .lvtable tr.cur td { color:#fff; font-weight:700; background:var(--card2); }
+  .lvtable tr.cur td { color:var(--text); font-weight:700; background:var(--card2); }
   .lvtable .S { color:var(--red); } .lvtable .R { color:var(--green); } .lvtable .P { color:var(--amber); }
   .field { display:flex; gap:8px; margin-top:10px; }
   .field input { flex:1; font:inherit; font-size:16px; padding:10px 12px; border-radius:10px; border:1px solid var(--line);
@@ -237,7 +238,7 @@
   <div class="wl-head"><h2 data-i18n="wlTitle">شو بدك تتابع؟</h2><p data-i18n="wlHelp">اختار أصل واحد على الأقل. بيوصلك تنبيه بس على الأصول اللي بقائمتك، وفيك تغيّرها بأي وقت من الإعدادات.</p></div>
   <button class="btn ghost wl-all" id="wlAll"></button>
   <div class="chips" id="wlGroups" style="padding:0 16px"></div>
-  <input class="wl-search" id="wlSearch" type="search" autocomplete="off">
+  <div style="display:flex;gap:8px;margin:8px 16px 0"><input class="wl-search" id="wlSearch" type="search" autocomplete="off" style="flex:1;margin:0"><button class="btn ghost" id="wlToggle" style="white-space:nowrap"></button></div>
   <div class="wl-list" id="wlList"></div>
   <div class="wl-foot"><span id="wlCount" style="color:var(--muted);font-size:13px;white-space:nowrap"></span><button class="btn ghost hidden" id="wlCancel" data-i18n="cancel">إلغاء</button><button class="btn" id="wlSave" data-i18n="wlSave">احفظ القائمة</button></div>
 </div>
@@ -250,7 +251,7 @@ const LEVELS = ["R3","R2","R1","P","S1","S2","S3"];
 const I18N = {
   ar: {
     appName: "تنبيهات البيفوت", sortNear: "الأقرب لمستوى", sortUp: "الأكثر ارتفاعاً اليوم", sortDown: "الأكثر انخفاضاً اليوم", sortList: "حسب القائمة", sortAria: "ترتيب",
-    wlTitle: "شو بدك تتابع؟", wlHelp: "اختار أصل واحد على الأقل. بيوصلك تنبيه بس على الأصول اللي بقائمتك، وفيك تغيّرها بأي وقت من الإعدادات.", wlAll: (n) => `كل الأصول (${n})`, wlAllOn: (n) => `✓ كل الأصول (${n})`, wlSearch: "ابحث: GOLD، EUR، BTC…", wlSave: "احفظ القائمة", wlCount: (n) => `مختار: ${n}`, wlMin: "اختار أصل واحد على الأقل", wlSec: "قائمة المتابعة", wlEdit: "تعديل القائمة", wlEveryAsset: "كل الأصول", wlSome: (n) => `${n} أصل`, cancel: "إلغاء", noMatch: "ما في نتيجة",
+    wlTitle: "شو بدك تتابع؟", wlHelp: "اختار أصل واحد على الأقل. بيوصلك تنبيه بس على الأصول اللي بقائمتك، وفيك تغيّرها بأي وقت من الإعدادات.", wlAll: (n) => `كل الأصول (${n})`, wlAllOn: (n) => `✓ كل الأصول (${n})`, wlSearch: "ابحث: GOLD، EUR، BTC…", wlSave: "احفظ القائمة", wlCount: (n) => `مختار: ${n}`, wlMin: "اختار أصل واحد على الأقل", wlCheckAll: "تحديد الكل", wlUncheckAll: "إلغاء الكل", wlSec: "قائمة المتابعة", wlEdit: "تعديل القائمة", wlEveryAsset: "كل الأصول", wlSome: (n) => `${n} أصل`, cancel: "إلغاء", noMatch: "ما في نتيجة",
     g_all: "الكل", g_forex: "فوركس", g_commodities: "سلع", g_indices: "مؤشرات", g_crypto: "كريبتو", g_stocks: "أسهم",
     count: (n) => `${n} أصل`, min: "دقيقة", hour: "ساعة", day: "يوم",
     stale: (x) => `آخر سعر قبل ${x} (السوق مغلق أو لا يوجد تداول)`,
@@ -285,7 +286,7 @@ const I18N = {
   },
   en: {
     appName: "Pivot Alerts", sortNear: "Closest to a level", sortUp: "Top gainers today", sortDown: "Top losers today", sortList: "List order", sortAria: "Sort",
-    wlTitle: "What do you want to follow?", wlHelp: "Pick at least one asset. You only get alerts for the assets on your list, and you can change it any time in Settings.", wlAll: (n) => `All assets (${n})`, wlAllOn: (n) => `✓ All assets (${n})`, wlSearch: "Search: GOLD, EUR, BTC…", wlSave: "Save list", wlCount: (n) => `Selected: ${n}`, wlMin: "Pick at least one asset", wlSec: "Watchlist", wlEdit: "Edit list", wlEveryAsset: "All assets", wlSome: (n) => `${n} assets`, cancel: "Cancel", noMatch: "No match",
+    wlTitle: "What do you want to follow?", wlHelp: "Pick at least one asset. You only get alerts for the assets on your list, and you can change it any time in Settings.", wlAll: (n) => `All assets (${n})`, wlAllOn: (n) => `✓ All assets (${n})`, wlSearch: "Search: GOLD, EUR, BTC…", wlSave: "Save list", wlCount: (n) => `Selected: ${n}`, wlMin: "Pick at least one asset", wlCheckAll: "Check all", wlUncheckAll: "Uncheck all", wlSec: "Watchlist", wlEdit: "Edit list", wlEveryAsset: "All assets", wlSome: (n) => `${n} assets`, cancel: "Cancel", noMatch: "No match",
     g_all: "All", g_forex: "Forex", g_commodities: "Commodities", g_indices: "Indices", g_crypto: "Crypto", g_stocks: "Stocks",
     count: (n) => `${n} assets`, min: "min", hour: "h", day: "d",
     stale: (x) => `Last price ${x} ago (market closed or no trading)`,
@@ -579,6 +580,14 @@ function renderWatchlist() {
   const q = WL.q.trim().toLowerCase().replace(/[\s/]/g, "");
   const list = S.assets.filter(a => (WL.group === "all" || a.group === WL.group)
     && (!q || a.name.toLowerCase().replace(/[\s/]/g, "").includes(q) || (t("g_" + a.group) || "").includes(WL.q.trim())));
+  const allOn = list.length && list.every(a => WL.all || WL.sel.has(a.name));
+  $("wlToggle").textContent = allOn ? t("wlUncheckAll") : t("wlCheckAll");
+  $("wlToggle").onclick = () => {
+    if (WL.all) { WL.all = false; WL.sel = new Set(S.assets.map(a => a.name)); }
+    list.forEach(a => allOn ? WL.sel.delete(a.name) : WL.sel.add(a.name));
+    if (WL.sel.size === S.assets.length) WL.all = true;
+    renderWatchlist();
+  };
   $("wlList").innerHTML = list.map(a => `<label class="wl-row"><span><b>${esc(a.name)}</b> <span style="color:var(--muted);font-size:12px">${t("g_" + a.group)}</span></span>
       <input type="checkbox" data-n="${esc(a.name)}" ${WL.all || WL.sel.has(a.name) ? "checked" : ""}></label>`).join("") || `<div class="empty">${t("noMatch")}</div>`;
   $("wlList").querySelectorAll("input").forEach(i => i.onchange = () => {

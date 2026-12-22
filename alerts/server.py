@@ -150,14 +150,14 @@ class Sessions:
 
 
 PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0e141b">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <title>تنبيهات البيفوت</title><style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e141b;color:#e6edf5;padding:24px 16px;
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fa;color:#26303c;padding:24px 16px;
 font-family:"IBM Plex Sans Arabic",-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center}
 .box{max-width:380px}img{width:64px;height:64px;border-radius:16px}h1{font-size:21px;margin:16px 0 8px}
 p{color:#8a9bb0;line-height:1.8;font-size:14px;margin:0 0 22px}
-a.b{display:block;padding:14px;border-radius:12px;background:#f5b53f;color:#1a1205;font-weight:600;text-decoration:none}
+a.b{display:block;padding:14px;border-radius:12px;background:#4a63d3;color:#fff;font-weight:600;text-decoration:none}
 a.g{display:block;margin-top:12px;color:#8a9bb0;font-size:14px}</style></head>
 <body><div class="box"><img src="/icon-192.png" alt=""><h1>{title}</h1><p>{text}</p>
 <a class="b" href="{href}">{button}</a>{extra}</div></body></html>"""
